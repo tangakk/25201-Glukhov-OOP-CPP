@@ -36,13 +36,13 @@ public:
     WavReader(const string &filename);
 
     /// Read next sample from file
-    uint32_t read() override;
+    int16_t read() override;
 
     /// Read sample at start of a given second
-    void seek(uint32_t pos=0);
+    void seek(uint32_t pos) override;
 
     /// Tells which second reader is reading
-    uint32_t tell() const;
+    uint32_t tell() const override;
 
     /// Close file
     void close();

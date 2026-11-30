@@ -91,20 +91,24 @@ WavReader::WavReader(const string &filename) {
     this->header.dataSize = read32(*this->f);
 }
 
-uint32_t WavReader::read() {
-    return read32(*this->f);
+int16_t WavReader::read() {
+    const uint16_t sample = read16(*this->f);
+    if (sample <= INT16_MAX) {
+        return static_cast<int16_t>(sample);
+    }
+    return static_cast<int16_t>(static_cast<int32_t>(sample) - 0x10000);
 }
 
 void WavReader::seek(uint32_t pos) {
-    int t = 44+pos*(this->header.bitsPerSample/8)*this->header.byteRate;
+    int t = 44+pos*this->header.byteRate;
     this->f->seekg(t);
 }
 
 uint32_t WavReader::tell() const {
     uint32_t t = this->f->tellg();
-    if (t<0) return -1;
+    if (t<0 || this->header.fileSize<t) return -1;
     t-=44;
-    t/=(this->header.bitsPerSample/8)*this->header.byteRate;
+    t/=this->header.byteRate;
     return t;
 }
 

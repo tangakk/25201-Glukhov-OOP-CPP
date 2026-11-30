@@ -6,5 +6,8 @@ add_executable(
         task-3
         WavReader.cpp
         WavWriter.cpp
+        ../task-0/FileReader.cpp
+        Converter.cpp
+        ConfigParser.cpp
         main.cpp
 )

@@ -11,17 +11,17 @@
 
 using std::unique_ptr;
 
-struct ConverterParams {
+class ConverterParams {
+public:
     uint32_t start, end;
-    Reader *input1, *input2;
-    Writer *output;
+    unique_ptr<Reader> input1, input2;
+    unique_ptr<Writer> output;
+    void move(ConverterParams &sacrifice);
 };
 
 class Converter {
-protected:
-    ConverterParams params;
-
 public:
+    ConverterParams params;
     virtual ~Converter() = default;
 
     virtual void convert() = 0;
@@ -29,18 +29,14 @@ public:
 
 class MuteConverter : public Converter {
 public:
-    MuteConverter(const ConverterParams &p);
-
-    ~MuteConverter();
+    MuteConverter(ConverterParams &p);
 
     void convert() override;
 };
 
 class MixConverter : public Converter {
 public:
-    MixConverter(const ConverterParams &p);
-
-    ~MixConverter();
+    MixConverter(ConverterParams &p);
 
     void convert() override;
 };
@@ -48,15 +44,17 @@ public:
 class ConverterFactory {
 public:
     virtual ~ConverterFactory() = default;
-    virtual unique_ptr<Converter> createConverter(const ConverterParams &p) = 0;
+    virtual unique_ptr<Converter> createConverter(ConverterParams &p) = 0;
 };
 
 class MuteConverterFactory : public ConverterFactory {
-    unique_ptr<Converter> createConverter(const ConverterParams &p) override;
+public:
+    unique_ptr<Converter> createConverter(ConverterParams &p) override;
 };
 
 class MixConverterFactory : public ConverterFactory {
-    unique_ptr<Converter> createConverter(const ConverterParams &p) override;
+    public:
+    unique_ptr<Converter> createConverter(ConverterParams &p) override;
 };
 
 #endif //CPP_CONVERTER_H

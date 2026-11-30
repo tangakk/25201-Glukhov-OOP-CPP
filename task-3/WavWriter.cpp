@@ -7,16 +7,16 @@
 using std::runtime_error;
 
 namespace {
-    void write16(std::ofstream& file, uint16_t value) {
+    void write16(std::ofstream &file, uint16_t value) {
         uint8_t bytes[2];
 
         bytes[0] = value & 0xFF;
         bytes[1] = (value >> 8) & 0xFF;
 
-        file.write(reinterpret_cast<const char*>(bytes), 2);
+        file.write(reinterpret_cast<const char *>(bytes), 2);
     }
 
-    void write32(std::ofstream& file, uint32_t value) {
+    void write32(std::ofstream &file, uint32_t value) {
         uint8_t bytes[4];
 
         bytes[0] = value & 0xFF;
@@ -24,16 +24,18 @@ namespace {
         bytes[2] = (value >> 16) & 0xFF;
         bytes[3] = (value >> 24) & 0xFF;
 
-        file.write(reinterpret_cast<const char*>(bytes), 4);
+        file.write(reinterpret_cast<const char *>(bytes), 4);
     }
 }
 
 WavWriter::WavWriter(const string &filename, const WavHeader &header) {
-    this->f = new ofstream(filename);
-    if (!this->f->is_open()) {
-        throw runtime_error("Could not open file for writing");
-    }
+    this->filename = filename;
+    this->header = header;
 
+    this->clear();
+}
+
+void WavWriter::writeHeader() {
     this->f->write("RIFF", 4);
     write32(*this->f, header.fileSize);
     this->f->write("WAVEfmt ", 8);
@@ -48,11 +50,28 @@ WavWriter::WavWriter(const string &filename, const WavHeader &header) {
     write32(*this->f, header.dataSize);
 }
 
-void WavWriter::write(uint32_t sample) {
-    write32(*this->f, sample);
+void WavWriter::clear() {
+    this->close();
+    this->f = new ofstream(filename);
+    if (!this->f->is_open()) {
+        throw runtime_error("Could not open file for writing");
+    }
+
+    this->writeHeader();
+}
+
+void WavWriter::write(int16_t sample) {
+    write16(*this->f, static_cast<uint16_t>(sample));
 }
 
 void WavWriter::close() {
-    this->f->close();
-    delete this->f;
+    if (this->f!=nullptr) return;
+    if (this->f->is_open()) {
+        this->f->close();
+        delete this->f;
+    }
+}
+
+void WavWriter::seek(uint32_t pos) {
+    this->f->seekp(44+pos*this->header.byteRate);
 }

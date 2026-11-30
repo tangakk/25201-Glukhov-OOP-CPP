@@ -10,7 +10,7 @@
 class Reader {
     public:
     virtual ~Reader() = default;
-    virtual uint32_t read() = 0;
+    virtual int16_t read() = 0;
     virtual void seek(uint32_t pos) = 0;
     virtual uint32_t tell() const = 0;
 };
@@ -18,7 +18,8 @@ class Reader {
 class Writer {
     public:
     virtual ~Writer() = default;
-    virtual void write(uint32_t data) = 0;
+    virtual void write(int16_t data) = 0;
+    virtual void seek(uint32_t pos) = 0;
 };
 
 

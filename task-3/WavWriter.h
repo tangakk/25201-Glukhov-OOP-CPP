@@ -13,15 +13,24 @@ using std::ofstream;
 class WavWriter : public Writer {
 private:
     ofstream *f;
+    WavHeader header;
+    string filename;
+
+    void writeHeader();
 public:
     /// Create wav file with given header
     WavWriter(const string &filename, const WavHeader &header);
 
     /// Write sample to a file
-    void write(uint32_t sample) override;
+    void write(int16_t sample) override;
+
+    /// Basically just deletes everything from file except for header
+    void clear();
 
     /// Close file
     void close();
+
+    void seek(uint32_t pos) override;
 };
 
 

@@ -1,21 +1,66 @@
 #include "WavWriter.h"
 #include "WavReader.h"
+#include "ConfigParser.h"
+#include "../task-0/FileReader.h"
 #include <iostream>
+#include <vector>
+#include <bits/getopt_core.h>
+#include <filesystem>
 
-using namespace std;
+using std::vector;
+using std::cout;
+using std::make_unique;
+using std::runtime_error;
+using std::move;
+using std::endl;
+
+namespace fs = std::filesystem;
 
 int main(int argc, char* argv[]) {
-    string in = argv[1];
-    string out = argv[2];
-
-    WavReader reader(in);
-    WavHeader header = reader.get_header();
-    reader.seek(20);
-    WavWriter writer(out, header);
-    for (int i=0; i<500000; ++i) {
-        uint32_t sample = reader.read();
-        writer.write(sample);
+    vector<WavReader> readers;
+    string configFile;
+    int opt;
+    while ((opt = getopt(argc, argv, "c:h")) != -1) {
+        switch (opt) {
+            case 'c':
+                configFile = optarg;
+                break;
+            case 'h' :
+                cout<<ConfigParser::getHelpString()<<endl;
+                return 0;
+        }
     }
-    reader.close();
-    writer.close();
+
+    string outputFile = argv[optind];
+
+    for (int i=optind+1;i<argc;i++) {
+        readers.push_back(WavReader(argv[i]));
+    }
+
+    if (readers.empty()) {
+        throw runtime_error("No input files provided");
+    }
+
+    WavWriter tmpWriter("tmp.wav", readers[0].get_header());
+    while (readers[0].tell()!=-1) {
+        tmpWriter.write(readers[0].read());
+    }
+    WavReader tmpReader("tmp.wav");
+
+    FileReader configReader(configFile);
+    configReader.open();
+
+    while (configReader.hasNext()) {
+        string s = configReader.next();
+        ParserResult r=ConfigParser::parse(s);
+        if (r.is_comment) continue;
+        r.converter->params.input1 = make_unique<WavReader>(tmpReader);
+        r.converter->params.input2 = make_unique<WavReader>(readers[r.input2_index]);
+        r.converter->params.output = make_unique<WavWriter>(tmpWriter);
+        r.converter->convert();
+    }
+
+    fs::remove(outputFile);
+    fs::copy_file("tmp.wav", outputFile);
+    fs::remove("tmp.wav");
 }
