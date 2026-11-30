@@ -14,14 +14,17 @@ using std::unique_ptr;
 class ConverterParams {
 public:
     uint32_t start, end;
+    float extra1, extra2;
     unique_ptr<Reader> input1, input2;
     unique_ptr<Writer> output;
+
     void move(ConverterParams &sacrifice);
 };
 
 class Converter {
 public:
     ConverterParams params;
+
     virtual ~Converter() = default;
 
     virtual void convert() = 0;
@@ -41,9 +44,17 @@ public:
     void convert() override;
 };
 
+class EchoConverter : public Converter {
+public:
+    EchoConverter(ConverterParams &p);
+
+    void convert() override;
+};
+
 class ConverterFactory {
 public:
     virtual ~ConverterFactory() = default;
+
     virtual unique_ptr<Converter> createConverter(ConverterParams &p) = 0;
 };
 
@@ -53,7 +64,12 @@ public:
 };
 
 class MixConverterFactory : public ConverterFactory {
-    public:
+public:
+    unique_ptr<Converter> createConverter(ConverterParams &p) override;
+};
+
+class EchoConverterFactory : public ConverterFactory {
+public:
     unique_ptr<Converter> createConverter(ConverterParams &p) override;
 };
 

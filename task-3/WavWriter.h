@@ -31,6 +31,8 @@ public:
     void close();
 
     void seek(uint32_t pos) override;
+
+    void seek_exact(uint32_t pos) override;
 };
 
 

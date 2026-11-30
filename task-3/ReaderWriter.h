@@ -12,7 +12,10 @@ class Reader {
     virtual ~Reader() = default;
     virtual int16_t read() = 0;
     virtual void seek(uint32_t pos) = 0;
+    virtual void seek_exact(uint32_t pos) = 0;
     virtual uint32_t tell() const = 0;
+    virtual uint32_t tell_exact() const = 0;
+    virtual uint32_t get_byte_rate() const = 0;
 };
 
 class Writer {
@@ -20,6 +23,7 @@ class Writer {
     virtual ~Writer() = default;
     virtual void write(int16_t data) = 0;
     virtual void seek(uint32_t pos) = 0;
+    virtual void seek_exact(uint32_t pos) = 0;
 };
 
 

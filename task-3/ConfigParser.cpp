@@ -29,7 +29,7 @@ namespace {
         int start, end;
 
         if (!(ss >> start >> end)) {
-            throw std::runtime_error("Parsing error");
+            throw runtime_error("Parsing error");
         }
 
         params.start = start;
@@ -47,7 +47,7 @@ namespace {
         int start;
 
         if (!(ss >> input2) || input2.empty() || input2[0] != '$') {
-            throw std::runtime_error("Parsing error");
+            throw runtime_error("Parsing error");
         }
 
         result.input2_index = std::stoi(input2.substr(1)) - 1;
@@ -62,14 +62,34 @@ namespace {
         result.converter = factory.createConverter(params);
         return result;
     }
+
+    ParserResult parseEcho(std::istringstream &ss) {
+        ParserResult result;
+        ConverterParams params;
+        int start, end;
+        float delay, decay;
+
+        if (!(ss>>start >> end >> delay >> decay)) {
+            throw runtime_error("Parsing error");
+        }
+        params.start = start;
+        params.end = end;
+        params.extra1 = delay;
+        params.extra2 = decay;
+
+        EchoConverterFactory factory;
+        result.converter = factory.createConverter(params);
+        return result;
+    }
 }
 
-const array<ConverterInfo, 2> commands{
+const array<ConverterInfo, 3> commands{
     {
         {"mute", "mute <start> <end>", "Replace the range with silence", parseMute},
         {"mix", "mix <$input2> <start=0>", "Mix inputs starting from position, default 0", parseMix},
+        {"echo", "echo <start> <end> <delay> <decay>", "Create echo", parseEcho},
     }
-};;
+};
 
 ParserResult ConfigParser::parse(string s) {
     istringstream ss(s);

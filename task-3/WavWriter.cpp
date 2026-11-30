@@ -75,3 +75,7 @@ void WavWriter::close() {
 void WavWriter::seek(uint32_t pos) {
     this->f->seekp(44+pos*this->header.byteRate);
 }
+
+void WavWriter::seek_exact(uint32_t pos) {
+    this->f->seekp(pos);
+}

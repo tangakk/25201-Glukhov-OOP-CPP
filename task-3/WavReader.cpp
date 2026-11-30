@@ -104,11 +104,21 @@ void WavReader::seek(uint32_t pos) {
     this->f->seekg(t);
 }
 
+void WavReader::seek_exact(uint32_t pos) {
+    this->f->seekg(pos);
+}
+
 uint32_t WavReader::tell() const {
     uint32_t t = this->f->tellg();
     if (t<0 || this->header.fileSize<t) return -1;
     t-=44;
     t/=this->header.byteRate;
+    return t;
+}
+
+uint32_t WavReader::tell_exact() const {
+    uint32_t t = this->f->tellg();
+    if (t<0 || this->header.fileSize<t) return -1;
     return t;
 }
 
@@ -119,4 +129,8 @@ void WavReader::close() {
 
 WavHeader WavReader::get_header() {
     return this->header;
+}
+
+uint32_t WavReader::get_byte_rate() const {
+    return this->header.byteRate;
 }

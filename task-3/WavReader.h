@@ -41,14 +41,20 @@ public:
     /// Read sample at start of a given second
     void seek(uint32_t pos) override;
 
+    void seek_exact(uint32_t pos) override;
+
     /// Tells which second reader is reading
     uint32_t tell() const override;
+
+    uint32_t tell_exact() const override;
 
     /// Close file
     void close();
 
     /// Get header
     WavHeader get_header();
+
+    uint32_t get_byte_rate() const override;
 };
 
 
