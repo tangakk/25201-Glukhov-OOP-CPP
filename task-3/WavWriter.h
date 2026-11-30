@@ -6,10 +6,11 @@
 #define CPP_WAVWRITER_H
 
 #include "WavReader.h"
+#include "ReaderWriter.h"
 
 using std::ofstream;
 
-class WavWriter {
+class WavWriter : public Writer {
 private:
     ofstream *f;
 public:
@@ -17,7 +18,7 @@ public:
     WavWriter(const string &filename, const WavHeader &header);
 
     /// Write sample to a file
-    void write_sample(uint32_t sample);
+    void write(uint32_t sample) override;
 
     /// Close file
     void close();

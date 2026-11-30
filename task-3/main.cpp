@@ -10,10 +10,11 @@ int main(int argc, char* argv[]) {
 
     WavReader reader(in);
     WavHeader header = reader.get_header();
+    reader.seek(20);
     WavWriter writer(out, header);
-    for (int i=0; i<50000; ++i) {
-        uint32_t sample = reader.read_next_sample();
-        writer.write_sample(sample);
+    for (int i=0; i<500000; ++i) {
+        uint32_t sample = reader.read();
+        writer.write(sample);
     }
     reader.close();
     writer.close();

@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <string>
 #include <fstream>
+#include "ReaderWriter.h"
 
 using std::string;
 using std::ifstream;
@@ -23,7 +24,7 @@ struct WavHeader {
     uint32_t dataSize;
 };
 
-class WavReader {
+class WavReader: public Reader {
 
 private:
     WavHeader header;
@@ -35,10 +36,13 @@ public:
     WavReader(const string &filename);
 
     /// Read next sample from file
-    uint32_t read_next_sample();
+    uint32_t read() override;
 
     /// Read sample at start of a given second
-    uint32_t read_sample_at(uint16_t seconds=0);
+    void seek(uint32_t pos=0);
+
+    /// Tells which second reader is reading
+    uint32_t tell() const;
 
     /// Close file
     void close();

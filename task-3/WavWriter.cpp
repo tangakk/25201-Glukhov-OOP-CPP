@@ -48,7 +48,7 @@ WavWriter::WavWriter(const string &filename, const WavHeader &header) {
     write32(*this->f, header.dataSize);
 }
 
-void WavWriter::write_sample(uint32_t sample) {
+void WavWriter::write(uint32_t sample) {
     write32(*this->f, sample);
 }
 
