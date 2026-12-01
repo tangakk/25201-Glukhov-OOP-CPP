@@ -43,20 +43,21 @@ namespace {
     ParserResult parseMix(std::istringstream &ss) {
         ParserResult result;
         ConverterParams params;
-        std::string input2;
-        int start;
+        string input2;
+        int start, end;
 
         if (!(ss >> input2) || input2.empty() || input2[0] != '$') {
             throw runtime_error("Parsing error");
         }
 
-        result.input2_index = std::stoi(input2.substr(1)) - 1;
+        result.input2_index = stoi(input2.substr(1)) - 1;
 
-        if (!(ss >> start)) {
-            start = 0;
+        if (!(ss >> start >> end)) {
+            throw runtime_error("Parsing error");
         }
 
         params.start = start;
+        params.end = end;
 
         MixConverterFactory factory;
         result.converter = factory.createConverter(params);
@@ -81,13 +82,58 @@ namespace {
         result.converter = factory.createConverter(params);
         return result;
     }
+
+    ParserResult parseReplace(std::istringstream &ss) {
+        ParserResult result;
+        ConverterParams params;
+        string input2;
+        int start, end;
+
+        if (!(ss >> input2) || input2.empty() || input2[0] != '$') {
+            throw runtime_error("Parsing error");
+        }
+
+        result.input2_index = stoi(input2.substr(1)) - 1;
+
+        if (!(ss >> start >> end)) {
+            throw runtime_error("Parsing error");
+        }
+
+        params.start = start;
+        params.end = end;
+
+        ReplaceConverterFactory factory;
+        result.converter = factory.createConverter(params);
+        return result;
+    }
+
+    ParserResult parseMultiply(std::istringstream &ss) {
+        ParserResult result;
+        ConverterParams params;
+        int start, end;
+        float factor;
+
+        if (!(ss >> start >> end >> factor)) {
+            throw runtime_error("Parsing error");
+        }
+
+        params.start = start;
+        params.end = end;
+        params.extra1 = factor;
+
+        MultiplyConverterFactory factory;
+        result.converter = factory.createConverter(params);
+        return result;
+    }
 }
 
-const array<ConverterInfo, 3> commands{
+const array<ConverterInfo, 5> commands{
     {
         {"mute", "mute <start> <end>", "Replace the range with silence", parseMute},
         {"mix", "mix <$input2> <start=0>", "Mix inputs starting from position, default 0", parseMix},
         {"echo", "echo <start> <end> <delay> <decay>", "Create echo", parseEcho},
+        {"replace", "replace <$input2> <start> <end>", "Replace the range with another input", parseReplace},
+        {"multiply", "multiply <start> <end> <factor>", "Multiply the range by a factor", parseMultiply}
     }
 };
 

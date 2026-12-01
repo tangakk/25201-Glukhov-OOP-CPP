@@ -48,7 +48,7 @@ WavReader::WavReader(const string &filename) {
         throw runtime_error("Wrong file format");
     }
 
-    this->header.fileSize = read32(*this->f);
+    this->header.file_size = read32(*this->f);
 
     this->f->read(s.data(), 4);
     if (s != "WAVE") {
@@ -64,15 +64,15 @@ WavReader::WavReader(const string &filename) {
     if (chunkSize != 16) {
         throw runtime_error("Format not supported");
     }
-    this->header.audioFormat = read16(*this->f);
-    this->header.numChannels = read16(*this->f);
-    this->header.sampleRate = read32(*this->f);
-    this->header.byteRate = read32(*this->f);
-    this->header.blockAlign = read16(*this->f);
-    this->header.bitsPerSample = read16(*this->f);
+    this->header.audio_format = read16(*this->f);
+    this->header.num_channels = read16(*this->f);
+    this->header.sample_rate = read32(*this->f);
+    this->header.byte_rate = read32(*this->f);
+    this->header.block_align = read16(*this->f);
+    this->header.bits_per_sample = read16(*this->f);
 
-    if (this->header.audioFormat != 1 || this->header.numChannels != 1 || this->header.sampleRate != 44100 ||
-        this->header.byteRate != 88200 || this->header.blockAlign != 2 || this->header.bitsPerSample != 16) {
+    if (this->header.audio_format != 1 || this->header.num_channels != 1 || this->header.sample_rate != 44100 ||
+        this->header.byte_rate != 88200 || this->header.block_align != 2 || this->header.bits_per_sample != 16) {
         throw runtime_error("Format not supported");
     }
 
@@ -88,7 +88,8 @@ WavReader::WavReader(const string &filename) {
         throw runtime_error("Data chunk not found");
     }
 
-    this->header.dataSize = read32(*this->f);
+    this->header.dat_size = read32(*this->f);
+    this->data_offset = this->f->tellg();
 }
 
 int16_t WavReader::read() {
@@ -100,25 +101,27 @@ int16_t WavReader::read() {
 }
 
 void WavReader::seek(uint32_t pos) {
-    int t = 44+pos*this->header.byteRate;
+    int t = this->data_offset+pos*this->header.byte_rate;
+    this->f->clear();
     this->f->seekg(t);
 }
 
 void WavReader::seek_exact(uint32_t pos) {
+    this->f->clear();
     this->f->seekg(pos);
 }
 
 uint32_t WavReader::tell() const {
     uint32_t t = this->f->tellg();
-    if (t<0 || this->header.fileSize<t) return -1;
-    t-=44;
-    t/=this->header.byteRate;
+    if (t<0 || this->header.file_size<t) return -1;
+    t-=this->data_offset;
+    t/=this->header.byte_rate;
     return t;
 }
 
 uint32_t WavReader::tell_exact() const {
     uint32_t t = this->f->tellg();
-    if (t<0 || this->header.fileSize<t) return -1;
+    if (t<0 || this->header.file_size<t) return -1;
     return t;
 }
 
@@ -132,5 +135,5 @@ WavHeader WavReader::get_header() {
 }
 
 uint32_t WavReader::get_byte_rate() const {
-    return this->header.byteRate;
+    return this->header.byte_rate;
 }

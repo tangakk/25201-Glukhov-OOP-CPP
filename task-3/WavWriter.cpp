@@ -37,17 +37,17 @@ WavWriter::WavWriter(const string &filename, const WavHeader &header) {
 
 void WavWriter::writeHeader() {
     this->f->write("RIFF", 4);
-    write32(*this->f, header.fileSize);
+    write32(*this->f, header.file_size);
     this->f->write("WAVEfmt ", 8);
     write32(*this->f, 16);
-    write16(*this->f, header.audioFormat);
-    write16(*this->f, header.numChannels);
-    write32(*this->f, header.sampleRate);
-    write32(*this->f, header.byteRate);
-    write16(*this->f, header.blockAlign);
-    write16(*this->f, header.bitsPerSample);
+    write16(*this->f, header.audio_format);
+    write16(*this->f, header.num_channels);
+    write32(*this->f, header.sample_rate);
+    write32(*this->f, header.byte_rate);
+    write16(*this->f, header.block_align);
+    write16(*this->f, header.bits_per_sample);
     this->f->write("data", 4);
-    write32(*this->f, header.dataSize);
+    write32(*this->f, header.dat_size);
 }
 
 void WavWriter::clear() {
@@ -73,7 +73,7 @@ void WavWriter::close() {
 }
 
 void WavWriter::seek(uint32_t pos) {
-    this->f->seekp(44+pos*this->header.byteRate);
+    this->f->seekp(44+pos*this->header.byte_rate);
 }
 
 void WavWriter::seek_exact(uint32_t pos) {

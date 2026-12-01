@@ -51,6 +51,20 @@ public:
     void convert() override;
 };
 
+class ReplaceConverter : public Converter {
+public:
+    ReplaceConverter(ConverterParams &p);
+
+    void convert() override;
+};
+
+class MultiplyConverter : public Converter {
+public:
+    MultiplyConverter(ConverterParams &p);
+
+    void convert() override;
+};
+
 class ConverterFactory {
 public:
     virtual ~ConverterFactory() = default;
@@ -69,6 +83,16 @@ public:
 };
 
 class EchoConverterFactory : public ConverterFactory {
+public:
+    unique_ptr<Converter> createConverter(ConverterParams &p) override;
+};
+
+class ReplaceConverterFactory : public ConverterFactory {
+public:
+    unique_ptr<Converter> createConverter(ConverterParams &p) override;
+};
+
+class MultiplyConverterFactory : public ConverterFactory {
 public:
     unique_ptr<Converter> createConverter(ConverterParams &p) override;
 };
