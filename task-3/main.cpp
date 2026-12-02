@@ -20,6 +20,12 @@ int main(int argc, char* argv[]) {
     vector<WavReader> readers;
     string configFile;
     int opt;
+
+    if (argc<2) {
+        cout<<ConfigParser::getHelpString()<<endl;
+        return 0;
+    }
+
     while ((opt = getopt(argc, argv, "c:h")) != -1) {
         switch (opt) {
             case 'c':
@@ -41,14 +47,14 @@ int main(int argc, char* argv[]) {
         throw runtime_error("No input files provided");
     }
 
+    FileReader configReader(configFile);
+    configReader.open();
+
     WavWriter tmpWriter("tmp.wav", readers[0].get_header());
     while (readers[0].tell()!=-1) {
         tmpWriter.write(readers[0].read());
     }
     WavReader tmpReader("tmp.wav");
-
-    FileReader configReader(configFile);
-    configReader.open();
 
     while (configReader.hasNext()) {
         string s = configReader.next();
