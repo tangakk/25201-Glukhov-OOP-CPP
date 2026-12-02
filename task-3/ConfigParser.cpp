@@ -66,17 +66,14 @@ namespace {
 
     ParserResult parseEcho(std::istringstream &ss) {
         ParserResult result;
-        ConverterParams params;
+        EchoConverterParams params;
         int start, end;
-        float delay, decay;
 
-        if (!(ss>>start >> end >> delay >> decay)) {
+        if (!(ss >> start >> end >> params.delay >> params.decay)) {
             throw runtime_error("Parsing error");
         }
         params.start = start;
         params.end = end;
-        params.extra1 = delay;
-        params.extra2 = decay;
 
         EchoConverterFactory factory;
         result.converter = factory.createConverter(params);
@@ -109,17 +106,14 @@ namespace {
 
     ParserResult parseMultiply(std::istringstream &ss) {
         ParserResult result;
-        ConverterParams params;
+        MultiplyConverterParams params;
         int start, end;
-        float factor;
 
-        if (!(ss >> start >> end >> factor)) {
+        if (!(ss >> start >> end >> params.factor)) {
             throw runtime_error("Parsing error");
         }
-
         params.start = start;
         params.end = end;
-        params.extra1 = factor;
 
         MultiplyConverterFactory factory;
         result.converter = factory.createConverter(params);

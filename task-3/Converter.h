@@ -13,8 +13,9 @@ using std::unique_ptr;
 
 class ConverterParams {
 public:
+    virtual ~ConverterParams() = default;
+
     uint32_t start, end;
-    float extra1, extra2;
     unique_ptr<Reader> input1, input2;
     unique_ptr<Writer> output;
 
@@ -23,7 +24,7 @@ public:
 
 class Converter {
 public:
-    ConverterParams params;
+    unique_ptr<ConverterParams> params;
 
     virtual ~Converter() = default;
 
@@ -44,9 +45,17 @@ public:
     void convert() override;
 };
 
+class EchoConverterParams : public ConverterParams {
+public:
+    float delay;
+    float decay;
+
+    void move(EchoConverterParams &sacrifice);
+};
+
 class EchoConverter : public Converter {
 public:
-    EchoConverter(ConverterParams &p);
+    EchoConverter(EchoConverterParams &p);
 
     void convert() override;
 };
@@ -58,9 +67,16 @@ public:
     void convert() override;
 };
 
+class MultiplyConverterParams : public ConverterParams {
+public:
+    float factor;
+
+    void move(MultiplyConverterParams &sacrifice);
+};
+
 class MultiplyConverter : public Converter {
 public:
-    MultiplyConverter(ConverterParams &p);
+    MultiplyConverter(MultiplyConverterParams &p);
 
     void convert() override;
 };
