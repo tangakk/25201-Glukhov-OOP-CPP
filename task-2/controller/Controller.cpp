@@ -83,9 +83,9 @@ void Controller::init(int argc, char *argv[]) {
 
 void Controller::run() {
     if (this->offline) {
-        make_unique<Tick>(this->universe, this->t)->exec();
-        make_unique<Dump>(this->universe, this->res)->exec();
-        make_unique<Exit>()->exec();
+        Tick(this->universe, this->t).exec();
+        Dump(this->universe, this->res).exec();
+        Exit().exec();
     }
     string input;
     CommandParser parser(this->universe);
