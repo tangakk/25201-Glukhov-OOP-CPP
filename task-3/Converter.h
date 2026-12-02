@@ -6,17 +6,19 @@
 #define CPP_CONVERTER_H
 #include <cstdint>
 #include <memory>
+#include <vector>
 
 #include "ReaderWriter.h"
 
 using std::unique_ptr;
+using std::vector;
 
 class ConverterParams {
 public:
     virtual ~ConverterParams() = default;
 
     uint32_t start, end;
-    unique_ptr<Reader> input1, input2;
+    vector<unique_ptr<Reader>> inputs;
     unique_ptr<Writer> output;
 
     void move(ConverterParams &sacrifice);

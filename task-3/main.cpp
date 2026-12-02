@@ -60,11 +60,13 @@ int main(int argc, char* argv[]) {
         string s = configReader.next();
         ParserResult r=ConfigParser::parse(s);
         if (r.is_comment) continue;
-        if (r.input2_index < 0 || r.input2_index >= readers.size()) {
-            throw runtime_error("Invalid input2 index");
+        r.converter->params->inputs.push_back(make_unique<WavReader>(tmpReader));
+        for (int i=0;i<r.inputs_indices.size();i++) {
+            if (r.inputs_indices[i]<0 || r.inputs_indices[i]>=readers.size()) {
+                throw runtime_error("Invalid input index");
+            }
+            r.converter->params->inputs.push_back(make_unique<WavReader>(readers[r.inputs_indices[i]]));
         }
-        r.converter->params->input1 = make_unique<WavReader>(tmpReader);
-        r.converter->params->input2 = make_unique<WavReader>(readers[r.input2_index]);
         r.converter->params->output = make_unique<WavWriter>(tmpWriter);
         r.converter->convert();
     }

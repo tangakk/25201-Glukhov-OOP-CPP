@@ -11,7 +11,7 @@ using std::string;
 
 struct ParserResult {
     unique_ptr<Converter> converter;
-    int input2_index = 0;
+    vector<int> inputs_indices;
     bool is_comment = false;
 };
 

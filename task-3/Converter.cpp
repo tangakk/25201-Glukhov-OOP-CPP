@@ -13,8 +13,9 @@ using std::clamp;
 void ConverterParams::move(ConverterParams &sacrifice) {
     this->start = sacrifice.start;
     this->end = sacrifice.end;
-    this->input1 = std::move(sacrifice.input1);
-    this->input2 = std::move(sacrifice.input2);
+    for (auto &input : sacrifice.inputs) {
+        this->inputs.push_back(std::move(input));
+    }
     this->output = std::move(sacrifice.output);
 }
 
@@ -24,11 +25,11 @@ MuteConverter::MuteConverter(ConverterParams &p) {
 }
 
 void MuteConverter::convert() {
-    this->params->input1->seek(this->params->start);
+    this->params->inputs[0]->seek(this->params->start);
     this->params->output->seek(this->params->start);
-    while (this->params->input1->tell() < this->params->end && this->params->input1->tell() != -1) {
+    while (this->params->inputs[0]->tell() < this->params->end && this->params->inputs[0]->tell() != -1) {
         this->params->output->write(0);
-        this->params->input1->read();
+        this->params->inputs[0]->read();
     }
 }
 
@@ -38,17 +39,17 @@ MixConverter::MixConverter(ConverterParams &p) {
 }
 
 void MixConverter::convert() {
-    this->params->input1->seek(this->params->start);
-    this->params->input2->seek(this->params->start);
+    this->params->inputs[0]->seek(this->params->start);
+    this->params->inputs[1]->seek(this->params->start);
     this->params->output->seek(this->params->start);
 
-    while (this->params->input1->tell() != -1 && this->params->input1->tell() < this->params->end) {
-        if (this->params->input2->tell() != -1) {
-            const int32_t sample1 = this->params->input1->read();
-            const int32_t sample2 = this->params->input2->read();
+    while (this->params->inputs[0]->tell() != -1 && this->params->inputs[0]->tell() < this->params->end) {
+        if (this->params->inputs[1]->tell() != -1) {
+            const int32_t sample1 = this->params->inputs[0]->read();
+            const int32_t sample2 = this->params->inputs[1]->read();
             this->params->output->write(static_cast<int16_t>((sample1 + sample2) / 2));
         } else {
-            this->params->output->write(this->params->input1->read());
+            this->params->output->write(this->params->inputs[0]->read());
         }
     }
 }
@@ -71,22 +72,22 @@ void EchoConverter::convert() {
         return;
     }
 
-    this->params->input1->seek(this->params->start);
+    this->params->inputs[0]->seek(this->params->start);
     this->params->output->seek(this->params->start);
 
-    uint32_t t = echoParams->delay * this->params->input1->get_byte_rate();
+    uint32_t t = echoParams->delay * this->params->inputs[0]->get_byte_rate();
 
-    while (this->params->input1->tell() != this->params->end && this->params->input1->tell() != -1) {
-        if (this->params->input1->tell_exact() < t) {
-            this->params->output->write(this->params->input1->read());
+    while (this->params->inputs[0]->tell() != this->params->end && this->params->inputs[0]->tell() != -1) {
+        if (this->params->inputs[0]->tell_exact() < t) {
+            this->params->output->write(this->params->inputs[0]->read());
         } else {
-            const int32_t sample1 = this->params->input1->read();
-            uint32_t a = this->params->input1->tell_exact();
-            this->params->input1->seek_exact(a-t);
-            const int32_t sample2 = this->params->input1->read();
+            const int32_t sample1 = this->params->inputs[0]->read();
+            uint32_t a = this->params->inputs[0]->tell_exact();
+            this->params->inputs[0]->seek_exact(a-t);
+            const int32_t sample2 = this->params->inputs[0]->read();
             const int16_t val = static_cast<int16_t>(clamp(sample1 + sample2*echoParams->decay, -32768.0f, 32767.0f));
             this->params->output->write(val);
-            this->params->input1->seek_exact(a);
+            this->params->inputs[0]->seek_exact(a);
         }
     }
 }
@@ -97,16 +98,16 @@ ReplaceConverter::ReplaceConverter(ConverterParams &p) {
 }
 
 void ReplaceConverter::convert() {
-    this->params->input1->seek(this->params->start);
-    this->params->input2->seek(this->params->start);
+    this->params->inputs[0]->seek(this->params->start);
+    this->params->inputs[1]->seek(this->params->start);
     this->params->output->seek(this->params->start);
 
-    while (this->params->input1->tell() != -1 && this->params->input1->tell() < this->params->end) {
-        if (this->params->input2->tell() != -1) {
-            this->params->output->write(this->params->input2->read());
-            this->params->input1->read();
+    while (this->params->inputs[0]->tell() != -1 && this->params->inputs[0]->tell() < this->params->end) {
+        if (this->params->inputs[1]->tell() != -1) {
+            this->params->output->write(this->params->inputs[1]->read());
+            this->params->inputs[0]->read();
         } else {
-            this->params->output->write(this->params->input1->read());
+            this->params->output->write(this->params->inputs[0]->read());
         }
     }
 }
@@ -128,11 +129,11 @@ void MultiplyConverter::convert() {
         return;
     }
 
-    this->params->input1->seek(this->params->start);
+    this->params->inputs[0]->seek(this->params->start);
     this->params->output->seek(this->params->start);
 
-    while (this->params->input1->tell() != -1 && this->params->input1->tell() < this->params->end) {
-        const int32_t sample = this->params->input1->read();
+    while (this->params->inputs[0]->tell() != -1 && this->params->inputs[0]->tell() < this->params->end) {
+        const int32_t sample = this->params->inputs[0]->read();
         const int16_t val = static_cast<int16_t>(clamp(sample * multiplyParams->factor, -32768.0f, 32767.0f));
         this->params->output->write(val);
     }

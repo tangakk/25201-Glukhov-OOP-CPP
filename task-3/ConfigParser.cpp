@@ -50,7 +50,7 @@ namespace {
             throw runtime_error("Parsing error");
         }
 
-        result.input2_index = stoi(input2.substr(1)) - 1;
+        result.inputs_indices.push_back(stoi(input2.substr(1)) - 1);
 
         if (!(ss >> start >> end)) {
             throw runtime_error("Parsing error");
@@ -90,7 +90,7 @@ namespace {
             throw runtime_error("Parsing error");
         }
 
-        result.input2_index = stoi(input2.substr(1)) - 1;
+        result.inputs_indices.push_back(stoi(input2.substr(1)) - 1);
 
         if (!(ss >> start >> end)) {
             throw runtime_error("Parsing error");
