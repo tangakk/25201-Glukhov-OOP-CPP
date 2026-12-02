@@ -69,6 +69,7 @@ int main(int argc, char* argv[]) {
         r.converter->convert();
     }
 
+    configReader.close();
     fs::remove(outputFile);
     fs::copy_file("tmp.wav", outputFile);
     fs::remove("tmp.wav");
