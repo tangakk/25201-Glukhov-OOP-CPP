@@ -30,6 +30,7 @@ class LifeFileReader {
     public:
         LifeFileResult result;
         LifeFileReader(const string &filename);
+        ~LifeFileReader();
         void read();
 };
 

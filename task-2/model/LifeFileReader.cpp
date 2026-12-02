@@ -133,3 +133,7 @@ void LifeFileReader::read() {
         }
     }
 }
+
+LifeFileReader::~LifeFileReader() {
+    this->reader->close();
+}
