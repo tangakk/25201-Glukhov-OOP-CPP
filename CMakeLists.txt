@@ -8,3 +8,4 @@ add_subdirectory(task-0)
 add_subdirectory(task-1)
 
 add_subdirectory(task-3)
+add_subdirectory(task-2)
