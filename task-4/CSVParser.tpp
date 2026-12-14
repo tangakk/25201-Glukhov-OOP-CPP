@@ -31,8 +31,64 @@ std::basic_ostream<Ch, Tr>& operator<<(std::basic_ostream<Ch, Tr>& os, std::tupl
 
 template<typename... Args>
 CSVParser<Args...>::CSVParser(const string &filename, const int skipLines)
-    : reader(filename), skipLines(skipLines) {
+    : reader(filename, '\n'), skipLines(skipLines) {
     tuple = std::make_tuple(Args()...);
+}
+
+template<typename... Args>
+CSVParser<Args...>::CSVParser(const string &filename, const int skipLines, const char column_delimiter, const char line_delimiter, const char quote_char)
+    : reader(filename, line_delimiter), skipLines(skipLines), column_delimiter(column_delimiter), line_delimiter(line_delimiter), quote_char(quote_char) {
+    tuple = std::make_tuple(Args()...);
+}
+
+template<typename... Args>
+bool CSVParser<Args...>::getline(
+    const string& in, std::size_t& position, string& out) {
+    if (position > in.size()) {
+        return false;
+    }
+
+    out.clear();
+
+    if (position < in.size() && in[position] == quote_char) {
+        ++position;
+        bool closed = false;
+
+        while (position < in.size()) {
+            const char current = in[position++];
+            if (current == quote_char) {
+                if (position < in.size() && in[position] == quote_char) {
+                    out += quote_char;
+                    ++position;
+                } else {
+                    closed = true;
+                    break;
+                }
+            } else {
+                out += current;
+            }
+        }
+
+        if (!closed) {
+            throw std::invalid_argument("Unclosed quoted CSV field");
+        }
+
+        if (position < in.size() && in[position] != column_delimiter) {
+            throw std::invalid_argument(
+                "Unexpected character after quoted CSV field");
+        }
+    } else {
+        while (position < in.size() && in[position] != column_delimiter) {
+            if (in[position] == quote_char) {
+                throw std::invalid_argument(
+                    "Quote inside unquoted CSV field");
+            }
+            out += in[position++];
+        }
+    }
+
+    ++position;
+    return true;
 }
 
 template<typename... Args>
@@ -76,11 +132,11 @@ bool CSVParser<Args...>::assign_token(
 template<typename... Args>
 void CSVParser<Args...>::parse_line() {
     std::string line = reader.next();
-    std::istringstream ss(line);
     std::string token;
-    size_t index = 0;
+    std::size_t index = 0;
+    std::size_t position = 0;
 
-    while (std::getline(ss, token, ',')) {
+    while (getline(line, position, token)) {
         if (!assign_token(index, token)) {
             throw std::out_of_range("Too many values in CSV line: " + line);
         }

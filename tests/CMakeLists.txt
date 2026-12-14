@@ -53,7 +53,10 @@ target_link_libraries(
 add_executable(
         task-4_tests_run
         task-4/CSVParserTests.cpp
-        ../task-0/FileReader.cpp
+        ../task-4/CSVParser.h
+        ../task-4/CSVParser.tpp
+        ../task-4/FileReader.cpp
+        ../task-4/FileReader.h
 )
 
 target_link_libraries(

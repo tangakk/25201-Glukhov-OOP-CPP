@@ -6,4 +6,6 @@ add_executable(
         task-4
         CSVParser.tpp
         CSVParser.h
-        main.cpp)
+        main.cpp
+        FileReader.cpp
+        FileReader.h)

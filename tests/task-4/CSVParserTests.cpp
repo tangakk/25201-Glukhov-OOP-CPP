@@ -91,3 +91,30 @@ TEST(CSVParserTests, TooFewValuesThrow) {
 
     EXPECT_THROW(parser.begin(), std::out_of_range);
 }
+
+TEST(CSVParserTests, ParsesQuotedFieldsWithDelimitersAndEscapedQuotes) {
+    CsvFile file("1,\"hello, world\",\"she said \"\"hi\"\"\"\n");
+    CSVParser<int, std::string, std::string> parser(file.filename().string());
+
+    const auto& row = *parser.begin();
+    EXPECT_EQ(std::get<0>(row), 1);
+    EXPECT_EQ(std::get<1>(row), "hello, world");
+    EXPECT_EQ(std::get<2>(row), "she said \"hi\"");
+}
+
+TEST(CSVParserTests, PreservesEmptyFieldsIncludingTrailingField) {
+    CsvFile file("1,,\n");
+    CSVParser<int, std::string, std::string> parser(file.filename().string());
+
+    const auto& row = *parser.begin();
+    EXPECT_EQ(std::get<0>(row), 1);
+    EXPECT_TRUE(std::get<1>(row).empty());
+    EXPECT_TRUE(std::get<2>(row).empty());
+}
+
+TEST(CSVParserTests, RejectsUnclosedQuotedField) {
+    CsvFile file("1,\"unfinished\n");
+    CSVParser<int, std::string> parser(file.filename().string());
+
+    EXPECT_THROW(parser.begin(), std::invalid_argument);
+}

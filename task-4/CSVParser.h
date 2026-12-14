@@ -9,7 +9,9 @@
 #include <string>
 #include <tuple>
 #include <type_traits>
-#include "../task-0/FileReader.h"
+#include "FileReader.h"
+
+using std::string;
 
 template <typename... Args>
 class CSVParser {
@@ -17,6 +19,11 @@ class CSVParser {
         FileReader reader;
         std::tuple<Args...> tuple;
         int skipLines;
+        char column_delimiter = ',';
+        char line_delimiter = '\n';
+        char quote_char = '"';
+
+        bool getline(const string &in, std::size_t &position, string &out);
 
         template <typename T>
         T from_string(const std::string& str);
@@ -27,6 +34,7 @@ class CSVParser {
         void parse_line();
     public:
     CSVParser(const string &filename, int skipLines = 0);
+    CSVParser(const string &filename, int skipLines, char column_delimiter, char line_delimiter, char quote_char);
     ~CSVParser();
 
     class Iterator {
