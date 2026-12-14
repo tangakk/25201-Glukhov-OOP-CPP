@@ -118,3 +118,21 @@ TEST(CSVParserTests, RejectsUnclosedQuotedField) {
 
     EXPECT_THROW(parser.begin(), std::invalid_argument);
 }
+
+TEST(CSVParserTests, CustomDelimitersAreRespected) {
+    CsvFile file("1;2|34;5|6;7");
+    CSVParser<int, int> parser(file.filename().string(), 0, ';', '|', '"');
+
+    std::vector<std::tuple<int, int>> rows;
+    for (const auto& row : parser) {
+        rows.push_back(row);
+    }
+
+    ASSERT_EQ(rows.size(), 3);
+    EXPECT_EQ(std::get<0>(rows[0]), 1);
+    EXPECT_EQ(std::get<1>(rows[0]), 2);
+    EXPECT_EQ(std::get<0>(rows[1]), 34);
+    EXPECT_EQ(std::get<1>(rows[1]), 5);
+    EXPECT_EQ(std::get<0>(rows[2]), 6);
+    EXPECT_EQ(std::get<1>(rows[2]), 7);
+}
