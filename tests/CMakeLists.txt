@@ -49,3 +49,15 @@ target_link_libraries(
         gtest
         gtest_main
 )
+
+add_executable(
+        task-4_tests_run
+        task-4/CSVParserTests.cpp
+        ../task-0/FileReader.cpp
+)
+
+target_link_libraries(
+        task-4_tests_run
+        gtest
+        gtest_main
+)

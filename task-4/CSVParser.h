@@ -5,35 +5,59 @@
 #ifndef CPP_CSVPARSER_H
 #define CPP_CSVPARSER_H
 #include <ostream>
+#include <stdexcept>
+#include <string>
+#include <tuple>
+#include <type_traits>
+#include "../task-0/FileReader.h"
 
+template <typename... Args>
 class CSVParser {
+    private:
+        FileReader reader;
+        std::tuple<Args...> tuple;
+        int skipLines;
+
+        template <typename T>
+        T from_string(const std::string& str);
+
+        template <std::size_t I = 0>
+        bool assign_token(std::size_t index, const std::string& token);
+
+        void parse_line();
+    public:
+    CSVParser(const string &filename, int skipLines = 0);
+    ~CSVParser();
+
+    class Iterator {
+    private:
+        std::tuple<Args...> *pointer;
+        CSVParser *parent;
+    public:
+        Iterator(std::tuple<Args...> *ptr, CSVParser *parent);
+
+        std::tuple<Args...>& operator*();
+
+        Iterator& operator++();
+
+        bool operator!=(const Iterator& other) const;
+    };
+
+    Iterator begin();
+    Iterator end();
 };
 
 template <std::size_t I = 0, typename Ch, typename Tr, typename... Args>
 typename std::enable_if<I == sizeof...(Args), void>::type
-print_tuple(std::basic_ostream<Ch, Tr>& os, std::tuple<Args...> const& t) {
-    // do nothing
-}
+print_tuple(std::basic_ostream<Ch, Tr>& os, std::tuple<Args...> const& t);
 
 template <std::size_t I=0, typename Ch, typename Tr, typename... Args>
 typename std::enable_if<I < sizeof...(Args), void>::type
-print_tuple(std::basic_ostream<Ch, Tr>& os, std::tuple<Args...> const& t) {
-    if (I < sizeof...(Args)) {
-        os << std::get<I>(t);
-        if (I + 1 < sizeof...(Args)) {
-            os << ", ";
-        }
-        print_tuple<I + 1>(os, t);
-    }
-}
+print_tuple(std::basic_ostream<Ch, Tr>& os, std::tuple<Args...> const& t);
 
 template<typename Ch, typename Tr, typename... Args>
-std::basic_ostream<Ch, Tr>& operator<<(std::basic_ostream<Ch, Tr>& os, std::tuple<Args...> const& t) {
-    os << '(';
-    print_tuple(os, t);
-    os << ')';
+std::basic_ostream<Ch, Tr>& operator<<(std::basic_ostream<Ch, Tr>& os, std::tuple<Args...> const& t);
 
-    return os;
-}
+#include "CSVParser.tpp"
 
 #endif //CPP_CSVPARSER_H
