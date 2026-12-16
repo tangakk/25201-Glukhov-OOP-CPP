@@ -115,7 +115,7 @@ T CSVParser<Args...>::from_string(const std::string &str) {
 
 template<typename... Args>
 template<std::size_t I>
-bool CSVParser<Args...>::assign_token(
+bool CSVParser<Args...>::assign_value(
     std::size_t index, const std::string &token) {
     if constexpr (I == sizeof...(Args)) {
         return false;
@@ -125,7 +125,7 @@ bool CSVParser<Args...>::assign_token(
             std::get<I>(tuple) = from_string<CurrentType>(token);
             return true;
         }
-        return assign_token<I + 1>(index, token);
+        return assign_value<I + 1>(index, token);
     }
 }
 
@@ -137,7 +137,7 @@ void CSVParser<Args...>::parse_line() {
     std::size_t position = 0;
 
     while (getline(line, position, token)) {
-        if (!assign_token(index, token)) {
+        if (!assign_value(index, token)) {
             throw std::out_of_range("Too many values in CSV line: " + line);
         }
         ++index;

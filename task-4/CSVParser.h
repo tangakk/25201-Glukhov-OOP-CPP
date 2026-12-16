@@ -29,7 +29,7 @@ private:
     T from_string(const std::string &str);
 
     template<std::size_t I = 0>
-    bool assign_token(std::size_t index, const std::string &token);
+    bool assign_value(std::size_t index, const std::string &token);
 
     void parse_line();
 
