@@ -14,7 +14,7 @@ private:
     char line_delimiter;
 
 public:
-    FileReader(const string &filename, char line_delimiter='\n');
+    FileReader(const string &filename, char line_delimiter = '\n');
 
     // open file
     void open();

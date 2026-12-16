@@ -1,16 +1,14 @@
-
-
 #include <sstream>
 
-template <std::size_t I, typename Ch, typename Tr, typename... Args>
+template<std::size_t I, typename Ch, typename Tr, typename... Args>
 typename std::enable_if<I == sizeof...(Args), void>::type
-print_tuple(std::basic_ostream<Ch, Tr>& os, std::tuple<Args...> const& t) {
+print_tuple(std::basic_ostream<Ch, Tr> &os, std::tuple<Args...> const &t) {
     // do nothing
 }
 
-template <std::size_t I, typename Ch, typename Tr, typename... Args>
+template<std::size_t I, typename Ch, typename Tr, typename... Args>
 typename std::enable_if<I < sizeof...(Args), void>::type
-print_tuple(std::basic_ostream<Ch, Tr>& os, std::tuple<Args...> const& t) {
+print_tuple(std::basic_ostream<Ch, Tr> &os, std::tuple<Args...> const &t) {
     if (I < sizeof...(Args)) {
         os << std::get<I>(t);
         if (I + 1 < sizeof...(Args)) {
@@ -21,7 +19,7 @@ print_tuple(std::basic_ostream<Ch, Tr>& os, std::tuple<Args...> const& t) {
 }
 
 template<typename Ch, typename Tr, typename... Args>
-std::basic_ostream<Ch, Tr>& operator<<(std::basic_ostream<Ch, Tr>& os, std::tuple<Args...> const& t) {
+std::basic_ostream<Ch, Tr> &operator<<(std::basic_ostream<Ch, Tr> &os, std::tuple<Args...> const &t) {
     os << '(';
     print_tuple(os, t);
     os << ')';
@@ -36,14 +34,16 @@ CSVParser<Args...>::CSVParser(const string &filename, const int skipLines)
 }
 
 template<typename... Args>
-CSVParser<Args...>::CSVParser(const string &filename, const int skipLines, const char column_delimiter, const char line_delimiter, const char quote_char)
-    : reader(filename, line_delimiter), skipLines(skipLines), column_delimiter(column_delimiter), line_delimiter(line_delimiter), quote_char(quote_char) {
+CSVParser<Args...>::CSVParser(const string &filename, const int skipLines, const char column_delimiter,
+                              const char line_delimiter, const char quote_char)
+    : reader(filename, line_delimiter), skipLines(skipLines), column_delimiter(column_delimiter),
+      line_delimiter(line_delimiter), quote_char(quote_char) {
     tuple = std::make_tuple(Args()...);
 }
 
 template<typename... Args>
 bool CSVParser<Args...>::getline(
-    const string& in, std::size_t& position, string& out) {
+    const string &in, std::size_t &position, string &out) {
     if (position > in.size()) {
         return false;
     }
@@ -93,7 +93,7 @@ bool CSVParser<Args...>::getline(
 
 template<typename... Args>
 template<typename T>
-T CSVParser<Args...>::from_string(const std::string& str) {
+T CSVParser<Args...>::from_string(const std::string &str) {
     if constexpr (std::is_same_v<T, std::string>) {
         return str;
     } else {
@@ -116,12 +116,12 @@ T CSVParser<Args...>::from_string(const std::string& str) {
 template<typename... Args>
 template<std::size_t I>
 bool CSVParser<Args...>::assign_token(
-    std::size_t index, const std::string& token) {
+    std::size_t index, const std::string &token) {
     if constexpr (I == sizeof...(Args)) {
         return false;
     } else {
         if (index == I) {
-            using CurrentType = std::tuple_element_t<I, std::tuple<Args...>>;
+            using CurrentType = std::tuple_element_t<I, std::tuple<Args...> >;
             std::get<I>(tuple) = from_string<CurrentType>(token);
             return true;
         }
@@ -149,16 +149,17 @@ void CSVParser<Args...>::parse_line() {
 }
 
 template<typename... Args>
-CSVParser<Args...>::Iterator::Iterator(std::tuple<Args...>* ptr, CSVParser* parent)
-    : pointer(ptr), parent(parent) {}
+CSVParser<Args...>::Iterator::Iterator(std::tuple<Args...> *ptr, CSVParser *parent)
+    : pointer(ptr), parent(parent) {
+}
 
 template<typename... Args>
-std::tuple<Args...>& CSVParser<Args...>::Iterator::operator*() {
+std::tuple<Args...> &CSVParser<Args...>::Iterator::operator*() {
     return *pointer;
 }
 
 template<typename... Args>
-typename CSVParser<Args...>::Iterator&
+typename CSVParser<Args...>::Iterator &
 CSVParser<Args...>::Iterator::operator++() {
     if (parent->reader.hasNext()) {
         parent->parse_line();
@@ -169,7 +170,7 @@ CSVParser<Args...>::Iterator::operator++() {
 }
 
 template<typename... Args>
-bool CSVParser<Args...>::Iterator::operator!=(const Iterator& other) const {
+bool CSVParser<Args...>::Iterator::operator!=(const Iterator &other) const {
     return pointer != other.pointer;
 }
 
